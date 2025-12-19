@@ -1,0 +1,2544 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ferie/Permessi — contatore personale (Italia)</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121b2e;
+      --text:#e8eefc;
+      --muted:#a9b6d8;
+      --border:rgba(255,255,255,.12);
+
+      --accent:#6aa9ff;
+      --ok:#48d67a;
+      --warn:#ffcc66;
+      --danger:#ff5a7a;
+
+      --radius:14px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    /* Sfondo continuo: gradiente fisso su tutta la pagina (niente “bande” su pagine lunghe) */
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: var(--bg);
+      position: relative;
+      min-height: 100%;
+    }
+    body::before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(1200px 800px at 20% -10%, rgba(106,169,255,.25), transparent 60%),
+        radial-gradient(1000px 800px at 110% 20%, rgba(51,211,167,.18), transparent 55%),
+        var(--bg);
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 14px 70px;
+    }
+
+    /* Topbar */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11,18,32,.72);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .brand h1{
+      margin:0;
+      font-size: 15px;
+      font-weight: 950;
+      letter-spacing:.2px;
+    }
+    .brand p{
+      margin:6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.35;
+    }
+
+    /* Banner */
+    .banner{
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,204,102,.35);
+      background: rgba(255,204,102,.08);
+      color: #ffe6b2;
+      font-size: 12px;
+      line-height: 1.45;
+      display:none;
+    }
+    .banner b{ color:#fff2cc; }
+
+    /* Tabs */
+    .tabs{
+      display:flex;
+      gap:10px;
+      overflow:auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab{
+      appearance:none;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 850;
+      cursor:pointer;
+      white-space:nowrap;
+      flex: 0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab.active{
+      border-color: rgba(106,169,255,.55);
+      background: rgba(106,169,255,.18);
+      color: var(--text);
+      box-shadow: 0 0 0 4px rgba(106,169,255,.12);
+    }
+    .tab .ico{
+      width: 18px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size: 14px;
+      line-height: 1;
+      opacity: .95;
+    }
+
+    /* Cards */
+    .card{
+      margin-top: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      flex-wrap:wrap;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .card .bd{ padding: 14px; }
+
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:flex;
+      flex-direction:column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input, textarea{
+      width: 100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.25);
+      color: var(--text);
+      outline:none;
+    }
+    input:focus, textarea:focus{
+      border-color: rgba(106,169,255,.55);
+      box-shadow: 0 0 0 4px rgba(106,169,255,.18);
+    }
+    textarea{ min-height: 130px; font-family: var(--mono); font-size: 12px; }
+
+    .date-input{
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .btns{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 10px;
+      margin-top: 10px;
+      align-items:center;
+    }
+    button{
+      appearance:none;
+      border:none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(106,169,255,.18);
+      color: var(--text);
+      border: 1px solid rgba(106,169,255,.35);
+      cursor:pointer;
+      font-weight:850;
+      font-size: 13px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button.secondary{
+      background: rgba(255,255,255,.06);
+      border-color: var(--border);
+      font-weight:800;
+    }
+    button.danger{
+      background: rgba(255,90,122,.14);
+      border-color: rgba(255,90,122,.35);
+      color: #ffd6df;
+    }
+    button.small{
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    button:disabled{
+      opacity:.55;
+      cursor: not-allowed;
+    }
+
+    .hr{
+      height:1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    /* KPI */
+    .kpis{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px){
+      .kpis{ grid-template-columns: 1fr; }
+    }
+    .kpi{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.18);
+    }
+    .kpi .top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      flex-wrap:wrap;
+    }
+    .kpi .val{
+      margin-top: 8px;
+      font-size: 22px;
+      font-weight: 950;
+      letter-spacing:.2px;
+    }
+    .kpi .sub{
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.35;
+    }
+
+    .kpi.variant-red{
+      border-color: rgba(255,90,122,.35);
+      box-shadow: 0 0 0 4px rgba(255,90,122,.10) inset;
+    }
+    .kpi.variant-green{
+      border-color: rgba(72,214,122,.35);
+      box-shadow: 0 0 0 4px rgba(72,214,122,.10) inset;
+    }
+    .kpi.variant-orange{
+      border-color: rgba(255,204,102,.40);
+      box-shadow: 0 0 0 4px rgba(255,204,102,.10) inset;
+    }
+    .kpi.variant-blue{
+      border-color: rgba(106,169,255,.40);
+      box-shadow: 0 0 0 4px rgba(106,169,255,.10) inset;
+    }
+
+    .tag{
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .tag.ok{ border-color: rgba(72,214,122,.45); background: rgba(72,214,122,.08); color: #c9ffd8; }
+    .tag.warn{ border-color: rgba(255,204,102,.5); background: rgba(255,204,102,.08); color: #ffe6b2; }
+    .tag.bad{ border-color: rgba(255,90,122,.5); background: rgba(255,90,122,.08); color: #ffd3dc; }
+
+    .note{
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.45;
+    }
+    .foot{
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Table */
+    .table{
+      width:100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow:hidden;
+      display:block;
+    }
+    .table table{ width:100%; border-collapse:collapse; }
+    .table th, .table td{
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+      vertical-align: top;
+    }
+    .table th{
+      position: sticky;
+      top: 0;
+      background: rgba(0,0,0,.35);
+      text-align:left;
+      color: var(--muted);
+      font-weight:850;
+      z-index: 1;
+    }
+    .table tr:last-child td{ border-bottom:none; }
+    .muted{ color: var(--muted); }
+    .mono{ font-family: var(--mono); }
+
+    /* Pages */
+    .page{ display:none; }
+    .page.active{ display:block; }
+
+    /* Accordion */
+    .acc{
+      margin-top: 12px;
+      border:1px solid var(--border);
+      border-radius: 14px;
+      overflow:hidden;
+      background: rgba(0,0,0,.18);
+    }
+    .acc summary{
+      cursor:pointer;
+      padding: 12px 12px;
+      font-weight: 900;
+      color: var(--text);
+      list-style:none;
+    }
+    .acc summary::-webkit-details-marker{ display:none; }
+    .acc .accbd{
+      padding: 0 12px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Big calendar (Vacanze) */
+    .cal{
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow:hidden;
+      background: rgba(0,0,0,.18);
+    }
+    .cal-hd{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap:wrap;
+    }
+    .cal-hd .title{
+      font-weight: 950;
+      letter-spacing:.2px;
+      font-size: 13px;
+    }
+    .cal-hd .actions{
+      display:flex;
+      gap: 8px;
+      flex-wrap:wrap;
+    }
+    .cal-grid{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .cal-dow{
+      padding: 8px 6px;
+      text-align:center;
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.20);
+      font-weight: 850;
+    }
+    .cal-cell{
+      min-height: 46px;
+      padding: 6px 6px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      border-right: 1px solid rgba(255,255,255,.06);
+      cursor:pointer;
+      position:relative;
+      background: rgba(0,0,0,.12);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-cell:nth-child(7n){ border-right:none; }
+    .cal-cell.outside{
+      cursor: default;
+      opacity: .35; /* attenua fuori mese (restano i colori) */
+      background: rgba(0,0,0,.08);
+    }
+
+    .cal-daynum{
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .cal-badge{
+      position:absolute;
+      left: 6px;
+      bottom: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100% - 12px);
+    }
+
+    /* Colori richiesti */
+    .cal-cell.sat .cal-daynum{ color: #8fc0ff; } /* sabato blu */
+    .cal-cell.holiday .cal-daynum,
+    .cal-cell.sun .cal-daynum{ color: #ff9fb2; } /* festivi + domeniche rosso */
+    .cal-cell.holiday,
+    .cal-cell.sun{ box-shadow: 0 0 0 3px rgba(255,90,122,.10) inset; } /* evidenzia anche la cella */
+
+    /* Selezione range */
+    .cal-cell.sel{
+      box-shadow: 0 0 0 4px rgba(106,169,255,.18) inset;
+    }
+    .cal-cell.sel-start, .cal-cell.sel-end{
+      box-shadow: 0 0 0 4px rgba(106,169,255,.32) inset;
+      background: rgba(106,169,255,.12);
+    }
+    .cal-cell.in-range{
+      background: rgba(106,169,255,.08);
+    }
+
+    /* Legenda testo */
+    .legend-plain{
+      display:flex;
+      flex-wrap:wrap;
+      gap: 14px 16px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      align-items:center;
+    }
+    .legend-plain span{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display:inline-block;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+    .dot.red{ background: rgba(255,90,122,.75); }
+    .dot.blue{ background: rgba(143,192,255,.85); }
+    .dot.sel{ background: rgba(106,169,255,.75); }
+
+    /* DATEPICKER offline */
+    .dp-backdrop{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      z-index: 2000;
+      align-items:flex-end;
+      justify-content:center;
+      padding: 10px;
+    }
+    .dp-backdrop.show{ display:flex; }
+    .dp{
+      width: min(520px, 100%);
+      background: linear-gradient(180deg, rgba(18,27,46,.98), rgba(12,18,32,.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .dp-hd{
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 8px;
+      flex-wrap:wrap;
+    }
+    .dp-hd .t{
+      font-weight: 950;
+      font-size: 13px;
+      letter-spacing:.2px;
+    }
+    .dp-hd .a{
+      display:flex;
+      gap: 8px;
+      flex-wrap:wrap;
+    }
+    .dp-grid{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+    .dp-dow{
+      padding: 8px 6px;
+      text-align:center;
+      font-size: 11px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.20);
+      font-weight: 850;
+    }
+    .dp-cell{
+      padding: 10px 6px;
+      text-align:center;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      border-right: 1px solid rgba(255,255,255,.06);
+      cursor:pointer;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      background: rgba(0,0,0,.10);
+      font-weight: 850;
+      font-size: 12px;
+    }
+    .dp-cell:nth-child(7n){ border-right:none; }
+    .dp-cell.outside{ opacity:.35; cursor:default; } /* attenua fuori mese */
+    .dp-cell.sat{ color: #8fc0ff; }
+    .dp-cell.hol,
+    .dp-cell.sun{ color: #ff9fb2; } /* festivi + domeniche rosso */
+    .dp-cell.today{ box-shadow: 0 0 0 3px rgba(51,211,167,.18) inset; }
+    .dp-cell.sel{ background: rgba(106,169,255,.14); box-shadow: 0 0 0 3px rgba(106,169,255,.22) inset; }
+    .dp-ft{
+      padding: 10px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      flex-wrap:wrap;
+    }
+    .dp-ft .smallhint{ max-width: 560px; line-height:1.4; }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Ferie/Permessi — contatore personale (Italia)</h1>
+        <p>
+          Un unico conteggio “ferie/permessi”. Festività italiane incluse (anche Pasqua/Pasquetta) + Santo Patrono manuale.
+          Dati salvati localmente (nessun server).
+        </p>
+      </div>
+
+      <!-- Ordine: Situazione, Movimenti, Vacanze, Impostazioni (⚙️ ultima) -->
+      <div class="tabs" role="tablist" aria-label="Menu sezioni">
+        <button type="button" class="tab active" data-page="sit" role="tab" aria-selected="true"><span class="ico">📊</span><span>Situazione</span></button>
+        <button type="button" class="tab" data-page="mov" role="tab" aria-selected="false"><span class="ico">🧾</span><span>Movimenti</span></button>
+        <button type="button" class="tab" data-page="vac" role="tab" aria-selected="false"><span class="ico">🗓️</span><span>Vacanze</span></button>
+        <button type="button" class="tab" data-page="set" role="tab" aria-selected="false"><span class="ico">⚙️</span><span>Impostazioni</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="banner" id="banner"></div>
+
+    <!-- SITUAZIONE -->
+    <section class="page active" id="page-sit">
+      <div class="card">
+        <div class="hd">
+          <h2>Situazione (in una data)</h2>
+          <span class="tag" id="tagYear">—</span>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <label>
+              Data di consultazione
+              <input id="qDate" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+            </label>
+            <label>
+              Ore per giorno (conversione ore → giorni)
+              <input id="qHoursPerDay" type="number" step="0.01" min="0" />
+            </label>
+          </div>
+
+          <div class="btns">
+            <button type="button" id="btnToday"><span>📅</span><span>Oggi</span></button>
+            <button type="button" class="secondary" id="btnRecalc"><span>↻</span><span>Ricalcola</span></button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="kpis">
+            <div class="kpi variant-blue">
+              <div class="top"><span><b>Maturate</b> (fino alla data)</span><span class="tag">Carichi</span></div>
+              <div class="val" id="matHours">—</div>
+              <div class="sub" id="matSub">—</div>
+            </div>
+
+            <div class="kpi variant-red">
+              <div class="top"><span><b>Godute</b> (fino alla data)</span><span class="tag">Scarichi</span></div>
+              <div class="val" id="godHours">—</div>
+              <div class="sub" id="godSub">—</div>
+            </div>
+
+            <div class="kpi variant-green">
+              <div class="top"><span><b>Residue</b> (fino alla data)</span><span class="tag" id="tagRes">—</span></div>
+              <div class="val" id="resHours">—</div>
+              <div class="sub" id="resSub">—</div>
+            </div>
+
+            <div class="kpi variant-orange">
+              <div class="top"><span><b>Residue</b> (fine anno)</span><span class="tag" id="tagEoy">—</span></div>
+              <div class="val" id="eoyHours">—</div>
+              <div class="sub" id="eoySub">—</div>
+            </div>
+          </div>
+
+          <p class="note" id="explainLine">—</p>
+
+          <div class="hr"></div>
+          <div class="note">Il calcolatore “quanti giorni servono” è nella sezione <b>Vacanze</b>. I “ponti” consigliati sono in fondo alla sezione Vacanze.</div>
+
+          <div class="foot" id="holidayFootSit">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVIMENTI -->
+    <section class="page" id="page-mov">
+      <div class="card">
+        <div class="hd">
+          <h2>Movimenti</h2>
+          <span class="tag">+ ore = carico · − ore = scarico</span>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <label>
+              Data movimento
+              <input id="mDate" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+            </label>
+            <label>
+              Ore (es. 2.5 oppure -1)
+              <input id="mHours" type="number" step="0.01" />
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <label style="grid-column: 1 / -1;">
+              Nota (opzionale)
+              <input id="mNote" type="text" placeholder="es. Straordinario, correzione, ecc." />
+            </label>
+          </div>
+
+          <div class="btns">
+            <button type="button" id="btnAddMove"><span>➕</span><span>Aggiungi movimento</span></button>
+          </div>
+
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:140px;">Data</th>
+                  <th style="width:150px;">Ore</th>
+                  <th>Nota</th>
+                  <th style="width:90px;">Azioni</th>
+                </tr>
+              </thead>
+              <tbody id="movesBody"></tbody>
+            </table>
+          </div>
+
+          <p class="note">Gli scarichi manuali (ore negative) vengono conteggiati tra le “Godute”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VACANZE -->
+    <section class="page" id="page-vac">
+      <div class="card">
+        <div class="hd">
+          <h2>Vacanze</h2>
+          <span class="tag">calendario + calcolatore</span>
+        </div>
+        <div class="bd">
+
+          <div class="cal">
+            <div class="cal-hd">
+              <div class="title" id="calTitle">—</div>
+              <div class="actions">
+                <button type="button" class="secondary small" id="btnPrevMonth"><span>←</span><span>Mese</span></button>
+                <button type="button" class="secondary small" id="btnTodayMonth"><span>•</span><span>Oggi</span></button>
+                <button type="button" class="secondary small" id="btnNextMonth"><span>Mese</span><span>→</span></button>
+              </div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <!-- Legenda come testo -->
+          <div class="legend-plain" aria-label="Legenda calendario">
+            <span><span class="dot red"></span> Festivi e domeniche (rosso)</span>
+            <span><span class="dot blue"></span> Sabati (blu)</span>
+            <span><span class="dot sel"></span> Selezione vacanza</span>
+            <span>Click: inizio → fine (range)</span>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card" style="margin-top:0; box-shadow:none;">
+            <div class="hd">
+              <h2>Calcolatore vacanza (dal/al)</h2>
+              <span class="tag">esclude sab/dom + festività</span>
+            </div>
+            <div class="bd">
+              <div class="row">
+                <label>
+                  Dal
+                  <input id="calcFrom" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+                </label>
+                <label>
+                  Al
+                  <input id="calcTo" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <label>
+                  Ore per giorno (es. 8)
+                  <input id="calcHoursPerDay" type="number" step="0.01" min="0" />
+                </label>
+                <label>
+                  Nota (solo promemoria)
+                  <input id="calcNote" type="text" placeholder="es. ponte, mare..." />
+                </label>
+              </div>
+
+              <div class="btns">
+                <button type="button" class="secondary" id="btnCalc"><span>🧮</span><span>Calcola</span></button>
+                <button type="button" class="secondary" id="btnUseForPlan"><span>↧</span><span>Usa per pianificare</span></button>
+                <button type="button" class="secondary" id="btnClearSelection"><span>✕</span><span>Azzera selezione</span></button>
+              </div>
+
+              <div class="kpi" style="margin-top:10px;">
+                <div class="top"><span>Risultato</span><span class="tag" id="calcTag">—</span></div>
+                <div class="val" id="calcVal">—</div>
+                <div class="sub" id="calcSub">—</div>
+              </div>
+
+              <p class="note">Seleziona il periodo anche dal calendario grande: i campi Dal/Al si aggiornano.</p>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card" style="margin-top:0; box-shadow:none;">
+            <div class="hd">
+              <h2>Vacanze pianificate (scalano il saldo)</h2>
+              <span class="tag">progressive</span>
+            </div>
+            <div class="bd">
+              <div class="row">
+                <label>
+                  Ore per giorno
+                  <input id="vHoursPerDay" type="number" step="0.01" min="0" />
+                </label>
+                <label>
+                  Anteprima (giorni/ore richieste)
+                  <input id="vPreview" type="text" readonly />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <label>
+                  Dal
+                  <input id="vFrom" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+                </label>
+                <label>
+                  Al
+                  <input id="vTo" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <label style="grid-column: 1 / -1;">
+                  Nota (opzionale)
+                  <input id="vNote" type="text" placeholder="es. Natale, mare, ecc." />
+                </label>
+              </div>
+
+              <div class="btns">
+                <button type="button" id="btnAddVacation"><span>➕</span><span>Aggiungi vacanza</span></button>
+                <button type="button" class="secondary" id="btnRecalcPreview"><span>↻</span><span>Aggiorna anteprima</span></button>
+              </div>
+
+              <div class="table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:140px;">Dal</th>
+                      <th style="width:140px;">Al</th>
+                      <th style="width:110px;">Giorni lav.</th>
+                      <th style="width:130px;">Ore</th>
+                      <th>Nota</th>
+                      <th style="width:90px;">Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vacBody"></tbody>
+                </table>
+              </div>
+
+              <p class="note">Scarico progressivo: in “Situazione” scala solo i giorni lavorativi fino alla data di consultazione.</p>
+
+              <div class="foot" id="holidayFootVac">—</div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- PONTI -->
+          <div class="card" style="margin-top:0; box-shadow:none;">
+            <div class="hd">
+              <h2>Ponti (suggerimenti per ottimizzare le ferie)</h2>
+              <span class="tag">auto + manuale</span>
+            </div>
+            <div class="bd">
+              <div class="row">
+                <label>
+                  Modalità
+                  <input id="bMode" type="text" readonly value="Automatica" />
+                </label>
+                <label>
+                  Info automatico (da Situazione)
+                  <input id="bAutoInfo" type="text" readonly value="—" />
+                </label>
+              </div>
+
+              <div class="btns" style="margin-top:10px;">
+                <button type="button" class="secondary" id="btnBridgesAuto"><span>✨</span><span>Calcola ponti (Auto)</span></button>
+                <button type="button" class="secondary" id="btnBridgesManual"><span>🛠️</span><span>Calcola ponti (Manuale)</span></button>
+                <button type="button" class="secondary" id="btnBridgesClear"><span>✕</span><span>Svuota</span></button>
+              </div>
+
+              <div class="hr"></div>
+
+              <div class="row">
+                <label>
+                  Anno (manuale)
+                  <input id="bYear" type="number" step="1" min="1970" />
+                </label>
+                <label>
+                  Max giorni ferie per ponte (manuale)
+                  <input id="bMaxVacDays" type="number" step="1" min="0" />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <label>
+                  Min durata ponte (giorni consecutivi)
+                  <input id="bMinSpan" type="number" step="1" min="3" />
+                </label>
+                <label>
+                  Max durata ponte (giorni consecutivi)
+                  <input id="bMaxSpan" type="number" step="1" min="3" />
+                </label>
+              </div>
+
+              <div class="row" style="margin-top:10px;">
+                <label>
+                  Max risultati mostrati
+                  <input id="bMaxResults" type="number" step="1" min="5" />
+                </label>
+                <label>
+                  Solo ponti futuri (da oggi)
+                  <input id="bOnlyFuture" type="text" readonly value="Sì" />
+                </label>
+              </div>
+
+              <p class="note" style="margin-top:10px;">
+                <b>Auto</b>: usa la data di consultazione e il residuo (convertito in giorni) per limitare i ponti.
+                <b>Manuale</b>: imposti tu anno e limiti.
+              </p>
+
+              <div class="table" style="margin-top:10px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:170px;">Periodo</th>
+                      <th style="width:90px;">Durata</th>
+                      <th style="width:150px;">Ferie</th>
+                      <th>Dettagli</th>
+                      <th style="width:90px;">Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bridgesBody"></tbody>
+                </table>
+              </div>
+
+              <p class="note">
+                I ponti considerano: <b>sabato/domenica</b> + <b>festività italiane</b> (incl. Pasqua/Pasquetta e Patrono).
+                Le ferie richieste sono i <b>giorni lavorativi</b> dentro al periodo.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPOSTAZIONI -->
+    <section class="page" id="page-set">
+      <div class="card">
+        <div class="hd">
+          <h2>Impostazioni</h2>
+          <span class="tag">offline · locale</span>
+        </div>
+        <div class="bd">
+          <div class="row">
+            <label>
+              Data inizio maturazione
+              <input id="sAccrualStart" class="date-input" type="text" inputmode="none" readonly placeholder="GG-MM-AAAA" />
+            </label>
+            <label>
+              Saldo iniziale (ore)
+              <input id="sInitial" type="number" step="0.01" />
+            </label>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <label>
+              Ore maturate ogni mese
+              <input id="sMonthly" type="number" step="0.01" min="0" />
+            </label>
+            <label>
+              Ore che fanno una giornata di lavoro (default)
+              <input id="sHoursPerDayDefault" type="number" step="0.01" min="0" />
+            </label>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <label>
+              Località Santo Patrono (etichetta)
+              <input id="sPatronPlace" type="text" placeholder="es. Milano" />
+            </label>
+            <label>
+              Data Santo Patrono (GG/MM)
+              <input id="sPatronDM" type="text" inputmode="numeric" placeholder="es. 07/12" />
+            </label>
+          </div>
+
+          <p class="note">
+            Il Santo Patrono è una festività aggiuntiva: influisce su giorni lavorativi nel calendario e nel conteggio vacanze.
+          </p>
+
+          <div class="btns">
+            <button type="button" id="btnSaveSettings"><span>💾</span><span>Salva impostazioni</span></button>
+            <button type="button" class="danger" id="btnResetAll"><span>🗑️</span><span>Reset totale</span></button>
+          </div>
+
+          <details class="acc" id="ioAcc">
+            <summary>Export / Import dati (backup)</summary>
+            <div class="accbd">
+              <p class="note" style="margin-top:0;">
+                <b>Export:</b> copia il JSON e salvalo.<br/>
+                <b>Import:</b> incolla un JSON esportato e premi “Importa (sovrascrive)”.
+              </p>
+              <label>
+                Dati (JSON)
+                <textarea id="ioText" spellcheck="false"></textarea>
+              </label>
+              <div class="btns">
+                <button type="button" class="secondary" id="btnExport"><span>⬇️</span><span>Export</span></button>
+                <button type="button" class="secondary" id="btnCopy"><span>📋</span><span>Copia</span></button>
+                <button type="button" class="danger" id="btnImport"><span>⬆️</span><span>Importa (sovrascrive)</span></button>
+              </div>
+              <p class="note mono" id="ioStatus"></p>
+            </div>
+          </details>
+
+          <div class="foot">
+            <b>Nota Safari/iPhone:</b> in <b>navigazione privata</b> il salvataggio locale può essere bloccato.
+            Se vedi un avviso giallo, non è un bug: è una limitazione del browser.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DATEPICKER offline -->
+  <div class="dp-backdrop" id="dpBackdrop" aria-hidden="true">
+    <div class="dp" role="dialog" aria-modal="true" aria-label="Seleziona una data">
+      <div class="dp-hd">
+        <div class="t" id="dpTitle">—</div>
+        <div class="a">
+          <button type="button" class="secondary small" id="dpPrev"><span>←</span></button>
+          <button type="button" class="secondary small" id="dpToday"><span>Oggi</span></button>
+          <button type="button" class="secondary small" id="dpNext"><span>→</span></button>
+          <button type="button" class="danger small" id="dpClose"><span>Chiudi</span></button>
+        </div>
+      </div>
+      <div class="dp-grid" id="dpGrid"></div>
+      <div class="dp-ft">
+        <div class="smallhint">Settimana italiana: <b>lun → dom</b>. Sabato blu, festivi e domeniche rossi.</div>
+        <div class="smallhint mono" id="dpHint">—</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      "use strict";
+
+      /********************
+       * Helpers DOM + banner
+       ********************/
+      function $(id){ return document.getElementById(id); }
+
+      function escapeHtml(str){
+        return String(str)
+          .replace(/&/g,"&amp;")
+          .replace(/</g,"&lt;")
+          .replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;")
+          .replace(/'/g,"&#039;");
+      }
+
+      function showBanner(html){
+        var b = $("banner");
+        if(!b) return;
+        b.innerHTML = html;
+        b.style.display = "block";
+      }
+      function hideBanner(){
+        var b = $("banner");
+        if(!b) return;
+        b.style.display = "none";
+        b.innerHTML = "";
+      }
+
+      window.addEventListener("error", function(ev){
+        try{
+          showBanner("<b>Errore:</b> " + escapeHtml(String(ev && ev.message ? ev.message : ev)));
+        }catch(_){}
+      });
+
+      /********************
+       * Storage safe (Safari private mode)
+       ********************/
+      function storageAvailable(){
+        try{
+          var k = "__t__" + String(Date.now());
+          localStorage.setItem(k, k);
+          localStorage.removeItem(k);
+          return true;
+        }catch(e){
+          return false;
+        }
+      }
+      var HAS_STORAGE = storageAvailable();
+
+      function safeGetItem(k){
+        if(!HAS_STORAGE) return null;
+        try{ return localStorage.getItem(k); }catch(e){ return null; }
+      }
+      function safeSetItem(k,v){
+        if(!HAS_STORAGE) return false;
+        try{ localStorage.setItem(k,v); return true; }catch(e){ return false; }
+      }
+
+      /********************
+       * Util date/number
+       ********************/
+      function pad2(n){ return String(n).padStart(2,"0"); }
+
+      // ISO internal
+      function ymd(d){
+        return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+      }
+      function parseYMD(s){
+        if(!s) return null;
+        var p = String(s).split("-");
+        if(p.length !== 3) return null;
+        var y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+        if(!y || !m || !d) return null;
+        return new Date(y, m-1, d, 12, 0, 0, 0); // DST-safe
+      }
+      function todayISO(){ return ymd(new Date()); }
+
+      // Display: GG-MM-AAAA
+      function fmtDateDMYDash(date){
+        if(!date) return "—";
+        return pad2(date.getDate()) + "-" + pad2(date.getMonth()+1) + "-" + date.getFullYear();
+      }
+      function fmtISOToDMYDash(iso){
+        var d = parseYMD(iso);
+        return d ? fmtDateDMYDash(d) : "";
+      }
+
+      function addDays(date, n){
+        var d = new Date(date.getTime());
+        d.setDate(d.getDate() + n);
+        return d;
+      }
+      function clampDateOrder(a,b){
+        if(!a || !b) return [a,b];
+        return (a.getTime() <= b.getTime()) ? [a,b] : [b,a];
+      }
+      function daysInMonth(date){
+        return new Date(date.getFullYear(), date.getMonth()+1, 0).getDate();
+      }
+      function round2(x){
+        return Math.round((Number(x) + 1e-12) * 100) / 100;
+      }
+      function fmtHours(h){
+        var v = round2(h);
+        var sign = v < 0 ? "-" : "";
+        return sign + Math.abs(v).toFixed(2) + " h";
+      }
+      function fmtDaysFromHours(h, hoursPerDay){
+        var hp = Number(hoursPerDay) || 0;
+        if(hp <= 0) return "—";
+        return round2(h / hp).toFixed(2) + " gg";
+      }
+
+      function isWeekend(date){
+        var dow = date.getDay(); // 0 dom ... 6 sab
+        return dow === 0 || dow === 6;
+      }
+
+      /********************
+       * Date inputs: VISIBILE = GG-MM-AAAA, INTERNO = dataset.iso (YYYY-MM-DD)
+       ********************/
+      function setDateInputISO(el, iso){
+        if(!el) return;
+        var v = String(iso || "").trim();
+        el.dataset.iso = v;
+        el.value = v ? fmtISOToDMYDash(v) : "";
+      }
+      function getDateInputISO(el){
+        if(!el) return "";
+        return String(el.dataset.iso || "").trim();
+      }
+      function getDateInputDate(el){
+        var iso = getDateInputISO(el);
+        return iso ? parseYMD(iso) : null;
+      }
+
+      function setDateInputISOById(id, iso){ setDateInputISO($(id), iso); }
+      function getDateInputISOById(id){ return getDateInputISO($(id)); }
+      function getDateInputDateById(id){ return getDateInputDate($(id)); }
+
+      /********************
+       * Santo Patrono (GG/MM)
+       ********************/
+      function parseDayMonth(dm){
+        var s = String(dm || "").trim();
+        if(!s) return null;
+        var m = s.match(/^(\d{1,2})\s*[\/\-\.\s]\s*(\d{1,2})$/);
+        if(!m) return null;
+        var day = Number(m[1]);
+        var month = Number(m[2]);
+        if(!(month>=1 && month<=12)) return null;
+        if(!(day>=1 && day<=31)) return null;
+        var test = new Date(2025, month-1, day, 12,0,0,0);
+        if(test.getMonth() !== (month-1) || test.getDate() !== day) return null;
+        return { day: day, month: month };
+      }
+
+      function patronHolidayISO(year, patronDayMonth){
+        var dm = parseDayMonth(patronDayMonth);
+        if(!dm) return null;
+        return ymd(new Date(year, dm.month-1, dm.day, 12,0,0,0));
+      }
+
+      /********************
+       * Festività italiane (incl. Pasqua/Pasquetta + Patrono)
+       ********************/
+      function easterSunday(year){
+        // Meeus/Jones/Butcher
+        var a = year % 19;
+        var b = Math.floor(year / 100);
+        var c = year % 100;
+        var d = Math.floor(b / 4);
+        var e = b % 4;
+        var f = Math.floor((b + 8) / 25);
+        var g = Math.floor((b - f + 1) / 3);
+        var h = (19 * a + b - d - g + 15) % 30;
+        var i = Math.floor(c / 4);
+        var k = c % 4;
+        var l = (32 + 2 * e + 2 * i - h - k) % 7;
+        var m = Math.floor((a + 11 * h + 22 * l) / 451);
+        var month = Math.floor((h + l - 7 * m + 114) / 31);
+        var day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(year, month - 1, day, 12,0,0,0);
+      }
+
+      function italianHolidayMap(year){
+        // ISO -> label
+        var map = new Map([
+          [year+"-01-01", "Capodanno"],
+          [year+"-01-06", "Epifania"],
+          [year+"-04-25", "Liberazione"],
+          [year+"-05-01", "Festa del Lavoro"],
+          [year+"-06-02", "Festa della Repubblica"],
+          [year+"-08-15", "Ferragosto"],
+          [year+"-11-01", "Ognissanti"],
+          [year+"-12-08", "Immacolata"],
+          [year+"-12-25", "Natale"],
+          [year+"-12-26", "Santo Stefano"]
+        ]);
+
+        var es = easterSunday(year);
+        var em = addDays(es, 1);
+        map.set(ymd(es), "Pasqua");
+        map.set(ymd(em), "Pasquetta");
+
+        var patronISO = patronHolidayISO(year, appData.settings.patronDayMonth);
+        if(patronISO){
+          var place = (appData.settings.patronPlace || "").trim();
+          map.set(patronISO, place ? ("Santo Patrono ("+place+")") : "Santo Patrono");
+        }
+        return map;
+      }
+
+      function isItalianHoliday(date){
+        return italianHolidayMap(date.getFullYear()).has(ymd(date));
+      }
+      function holidayLabel(date){
+        var map = italianHolidayMap(date.getFullYear());
+        return map.get(ymd(date)) || "";
+      }
+      function isWorkingDay(date){
+        return !isWeekend(date) && !isItalianHoliday(date);
+      }
+
+      function workingDaysBetweenInclusive(fromDate, toDate){
+        if(!fromDate || !toDate) return 0;
+        var ab = clampDateOrder(fromDate, toDate);
+        var a = ab[0], b = ab[1];
+        var count = 0;
+        for(var d = new Date(a.getTime()); d.getTime() <= b.getTime(); d = addDays(d, 1)){
+          if(isWorkingDay(d)) count++;
+        }
+        return count;
+      }
+
+      function workingDaysUpToInclusive(fromDate, toDate, capDate){
+        if(!fromDate || !toDate || !capDate) return 0;
+        if(capDate.getTime() < fromDate.getTime()) return 0;
+        var cap = (capDate.getTime() < toDate.getTime()) ? capDate : toDate;
+        return workingDaysBetweenInclusive(fromDate, cap);
+      }
+
+      /********************
+       * Accrual pro-rata
+       ********************/
+      function accrualHoursBetweenInclusive(startDate, endDate, monthlyHours){
+        var m = Number(monthlyHours) || 0;
+        if(m === 0) return 0;
+        if(!startDate || !endDate) return 0;
+        if(endDate.getTime() < startDate.getTime()) return 0;
+
+        var total = 0;
+        for(var d = new Date(startDate.getTime()); d.getTime() <= endDate.getTime(); d = addDays(d, 1)){
+          total += m / daysInMonth(d);
+        }
+        return total;
+      }
+
+      /********************
+       * Data model
+       ********************/
+      var STORAGE_KEY = "ferie_unico_app_data_v10";
+
+      function defaultData(){
+        var now = new Date();
+        var yearStart = new Date(now.getFullYear(), 0, 1, 12,0,0,0);
+        return {
+          settings: {
+            accrualStart: ymd(yearStart),
+            monthlyAccrual: 21.33,
+            hoursPerDayDefault: 8,
+            initialBalance: 0,
+            patronPlace: "",
+            patronDayMonth: ""
+          },
+          moves: [],
+          vacations: [],
+          meta: { version: 10, createdAt: new Date().toISOString() }
+        };
+      }
+
+      function normalizeLoadedData(parsed){
+        var d = defaultData();
+        var out = {
+          settings: Object.assign({}, d.settings, parsed && parsed.settings ? parsed.settings : {}),
+          moves: Array.isArray(parsed && parsed.moves) ? parsed.moves : [],
+          vacations: Array.isArray(parsed && parsed.vacations) ? parsed.vacations : [],
+          meta: Object.assign({}, d.meta, parsed && parsed.meta ? parsed.meta : {})
+        };
+        out.settings.accrualStart = String(out.settings.accrualStart || d.settings.accrualStart);
+        out.settings.monthlyAccrual = Number(out.settings.monthlyAccrual != null ? out.settings.monthlyAccrual : d.settings.monthlyAccrual);
+        out.settings.hoursPerDayDefault = Number(out.settings.hoursPerDayDefault != null ? out.settings.hoursPerDayDefault : d.settings.hoursPerDayDefault);
+        out.settings.initialBalance = Number(out.settings.initialBalance != null ? out.settings.initialBalance : d.settings.initialBalance);
+        out.settings.patronPlace = String(out.settings.patronPlace != null ? out.settings.patronPlace : "");
+        out.settings.patronDayMonth = String(out.settings.patronDayMonth != null ? out.settings.patronDayMonth : "");
+        return out;
+      }
+
+      function loadData(){
+        var raw = safeGetItem(STORAGE_KEY);
+        if(raw){
+          try{ return normalizeLoadedData(JSON.parse(raw)); }catch(e){}
+        }
+        // migrazione da versioni vecchie
+        var fallbacks = [
+          "ferie_unico_app_data_v9","ferie_unico_app_data_v8","ferie_unico_app_data_v7","ferie_unico_app_data_v6",
+          "ferie_unico_app_data_v5","ferie_unico_app_data_v4","ferie_unico_app_data_v3","ferie_unico_app_data_v2"
+        ];
+        for(var i=0;i<fallbacks.length;i++){
+          var r = safeGetItem(fallbacks[i]);
+          if(!r) continue;
+          try{
+            var migrated = normalizeLoadedData(JSON.parse(r));
+            safeSetItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }catch(e){}
+        }
+        return defaultData();
+      }
+
+      function saveData(){
+        var ok = safeSetItem(STORAGE_KEY, JSON.stringify(appData));
+        if(!ok && HAS_STORAGE){
+          showBanner("<b>Attenzione:</b> non riesco a salvare i dati in locale. Se sei in <b>navigazione privata</b>, disattivala.");
+        }
+      }
+
+      function uid(){
+        return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+      }
+
+      var appData = loadData();
+
+      if(!HAS_STORAGE){
+        showBanner(
+          "<b>Memoria locale non disponibile:</b> spesso succede in <b>Safari (navigazione privata)</b>.<br/>" +
+          "L’app può funzionare, ma i dati potrebbero non essere salvati. Usa Export/Import per backup."
+        );
+      }else{
+        hideBanner();
+      }
+
+      /********************
+       * Core calculations
+       ********************/
+      function sumMovesPartsUpTo(date){
+        var cap = date.getTime();
+        var total = 0, pos = 0, neg = 0;
+        for(var i=0;i<appData.moves.length;i++){
+          var m = appData.moves[i];
+          var md = parseYMD(m.date);
+          if(!md) continue;
+          if(md.getTime() > cap) continue;
+          var h = Number(m.hours) || 0;
+          total += h;
+          if(h >= 0) pos += h;
+          else neg += h;
+        }
+        return { total: total, pos: pos, neg: neg };
+      }
+
+      function usedVacationHoursUpTo(date){
+        var cap = date;
+        var sum = 0;
+        for(var i=0;i<appData.vacations.length;i++){
+          var v = appData.vacations[i];
+          var from = parseYMD(v.from);
+          var to = parseYMD(v.to);
+          if(!from || !to) continue;
+          if(cap.getTime() < from.getTime()) continue;
+
+          var hpd = Number(v.hoursPerDay) || 0;
+          var wd = workingDaysUpToInclusive(from, to, cap);
+          sum += wd * hpd;
+        }
+        return sum;
+      }
+
+      function balanceAt(date){
+        var s = appData.settings;
+        var start = parseYMD(s.accrualStart);
+
+        var accrued = accrualHoursBetweenInclusive(start, date, s.monthlyAccrual);
+        var moves = sumMovesPartsUpTo(date);
+        var usedVac = usedVacationHoursUpTo(date);
+
+        var balance = (Number(s.initialBalance) || 0) + accrued + moves.total - usedVac;
+
+        return {
+          balance: round2(balance),
+          breakdown: {
+            accrued: round2(accrued),
+            movesTotal: round2(moves.total),
+            movesPos: round2(moves.pos),
+            movesNeg: round2(moves.neg),
+            usedVac: round2(usedVac)
+          }
+        };
+      }
+
+      function tagFromValue(hours){
+        if(hours >= 0) return { cls:"ok", text:"OK" };
+        if(hours > -8) return { cls:"warn", text:"Sotto zero" };
+        return { cls:"bad", text:"Negativo" };
+      }
+
+      /********************
+       * UI helpers + foot
+       ********************/
+      function holidayFootHTML(){
+        var s = appData.settings;
+        var place = (s.patronPlace || "").trim();
+        var dmRaw = (s.patronDayMonth || "").trim();
+        var dm = parseDayMonth(dmRaw);
+
+        var base = "<b>Festività incluse (Italia):</b> 1/1, 6/1, 25/4, 1/5, 2/6, 15/8, 1/11, 8/12, 25/12, 26/12 + <b>Pasqua e Pasquetta</b>.";
+        var patronLine = "<b>Santo Patrono:</b> non configurato.";
+
+        if(place || dmRaw){
+          if(dm){
+            patronLine = "<b>Santo Patrono:</b> " + escapeHtml(place || "Località") + " — " + pad2(dm.day) + "/" + pad2(dm.month) + " (considerato).";
+          }else{
+            patronLine = "<b>Santo Patrono:</b> " + escapeHtml(place || "Località") + " — data non valida (" + escapeHtml(dmRaw) + "). Usa GG/MM (es. 29/06).";
+          }
+        }
+        return base + "<br/>" + patronLine;
+      }
+
+      function fillSettingsUI(){
+        var s = appData.settings;
+
+        setDateInputISOById("sAccrualStart", s.accrualStart || todayISO());
+        $("sMonthly").value = Number(s.monthlyAccrual != null ? s.monthlyAccrual : 21.33);
+        $("sHoursPerDayDefault").value = Number(s.hoursPerDayDefault != null ? s.hoursPerDayDefault : 8);
+        $("sInitial").value = Number(s.initialBalance != null ? s.initialBalance : 0);
+        $("sPatronPlace").value = s.patronPlace || "";
+        $("sPatronDM").value = s.patronDayMonth || "";
+
+        $("qHoursPerDay").value = Number(s.hoursPerDayDefault != null ? s.hoursPerDayDefault : 8);
+        $("vHoursPerDay").value = Number(s.hoursPerDayDefault != null ? s.hoursPerDayDefault : 8);
+        $("calcHoursPerDay").value = Number(s.hoursPerDayDefault != null ? s.hoursPerDayDefault : 8);
+      }
+
+      function fillDefaultDates(){
+        var t = todayISO();
+
+        if(!getDateInputISOById("qDate")) setDateInputISOById("qDate", t);
+        if(!getDateInputISOById("mDate")) setDateInputISOById("mDate", t);
+        if(!getDateInputISOById("calcFrom")) setDateInputISOById("calcFrom", t);
+        if(!getDateInputISOById("calcTo")) setDateInputISOById("calcTo", t);
+        if(!getDateInputISOById("vFrom")) setDateInputISOById("vFrom", t);
+        if(!getDateInputISOById("vTo")) setDateInputISOById("vTo", t);
+
+        if(!getDateInputISOById("sAccrualStart")) setDateInputISOById("sAccrualStart", appData.settings.accrualStart || t);
+      }
+
+      /********************
+       * Renders
+       ********************/
+      function renderSituation(){
+        var qd = getDateInputDateById("qDate") || new Date();
+        var hoursPerDay = Number($("qHoursPerDay").value) || Number(appData.settings.hoursPerDayDefault) || 8;
+        var year = qd.getFullYear();
+        $("tagYear").textContent = "Festività calcolate per anno " + year;
+
+        var s = appData.settings;
+        var b = balanceAt(qd);
+
+        var initial = Number(s.initialBalance) || 0;
+        var matured = initial + b.breakdown.accrued + b.breakdown.movesPos;
+        var used = b.breakdown.usedVac + Math.abs(Math.min(0, b.breakdown.movesNeg));
+        var residue = b.balance;
+
+        var endOfYear = new Date(year, 11, 31, 12,0,0,0);
+        var bEoy = balanceAt(endOfYear);
+
+        var tr = tagFromValue(residue);
+        $("tagRes").className = "tag " + tr.cls;
+        $("tagRes").textContent = tr.text;
+
+        var te = tagFromValue(bEoy.balance);
+        $("tagEoy").className = "tag " + te.cls;
+        $("tagEoy").textContent = "31/12: " + te.text;
+
+        $("matHours").textContent = fmtHours(matured);
+        $("godHours").textContent = fmtHours(used);
+        $("resHours").textContent = fmtHours(residue);
+        $("eoyHours").textContent = fmtHours(bEoy.balance);
+
+        $("matSub").textContent = "≈ " + fmtDaysFromHours(matured, hoursPerDay) + " (saldo iniziale + maturazione + carichi)";
+        $("godSub").textContent = "≈ " + fmtDaysFromHours(used, hoursPerDay) + " (vacanze + scarichi)";
+        $("resSub").textContent = "≈ " + fmtDaysFromHours(residue, hoursPerDay) + " (residuo alla data)";
+        $("eoySub").textContent = "≈ " + fmtDaysFromHours(bEoy.balance, hoursPerDay) + " (proiezione al 31/12, con vacanze pianificate)";
+
+        $("explainLine").textContent =
+          "Alla data " + fmtDateDMYDash(qd) + ": saldo = saldo iniziale (" + fmtHours(initial) + ") + " +
+          "maturazione (" + fmtHours(b.breakdown.accrued) + ") + movimenti (" + fmtHours(b.breakdown.movesTotal) + ") − " +
+          "vacanze (" + fmtHours(b.breakdown.usedVac) + "). " +
+          "Movimenti: +" + fmtHours(b.breakdown.movesPos) + " / " + fmtHours(b.breakdown.movesNeg) + ". " +
+          "Inizio conteggio: " + fmtISOToDMYDash(s.accrualStart) + ".";
+
+        $("holidayFootSit").innerHTML = holidayFootHTML();
+
+        // aggiorna info ponti (auto) in base a Situazione
+        updateBridgesAutoInfo();
+      }
+
+      function renderMoves(){
+        var body = $("movesBody");
+        body.innerHTML = "";
+
+        var moves = appData.moves.slice().sort(function(a,b){
+          return String(a.date||"").localeCompare(String(b.date||""));
+        });
+
+        if(moves.length === 0){
+          body.innerHTML = '<tr><td colspan="4" class="muted">Nessun movimento.</td></tr>';
+          return;
+        }
+
+        for(var i=0;i<moves.length;i++){
+          var m = moves[i];
+          var hours = Number(m.hours) || 0;
+          var signTag = (hours >= 0) ? '<span class="tag ok">+ carico</span>' : '<span class="tag warn">− scarico</span>';
+
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td class="mono">' + escapeHtml(fmtISOToDMYDash(m.date)) + '</td>' +
+            '<td><div style="display:flex;flex-direction:column;gap:6px;">' +
+              '<div><b>' + fmtHours(hours) + '</b></div>' +
+              '<div>' + signTag + '</div>' +
+            '</div></td>' +
+            '<td class="muted">' + escapeHtml(m.note || "") + '</td>' +
+            '<td><button type="button" class="danger small" data-del-move="' + escapeHtml(m.id) + '">Elimina</button></td>';
+
+          body.appendChild(tr);
+        }
+
+        var delBtns = body.querySelectorAll("[data-del-move]");
+        for(var j=0;j<delBtns.length;j++){
+          delBtns[j].addEventListener("click", function(){
+            var id = this.getAttribute("data-del-move");
+            appData.moves = appData.moves.filter(function(x){ return x.id !== id; });
+            saveData();
+            renderAll();
+          });
+        }
+      }
+
+      function doCalcVacation(){
+        var from = getDateInputDateById("calcFrom");
+        var to = getDateInputDateById("calcTo");
+        var hpd = Number($("calcHoursPerDay").value) || 0;
+
+        if(!from || !to){
+          $("calcTag").textContent = "Dati mancanti";
+          $("calcVal").textContent = "—";
+          $("calcSub").textContent = "Seleziona Dal e Al.";
+          return;
+        }
+        if(hpd <= 0){
+          $("calcTag").textContent = "Ore/gg non valide";
+          $("calcVal").textContent = "—";
+          $("calcSub").textContent = "Inserisci ore per giorno (es. 8).";
+          return;
+        }
+
+        var ab = clampDateOrder(from, to);
+        var a = ab[0], b = ab[1];
+
+        var wd = workingDaysBetweenInclusive(a, b);
+        var totalHours = wd * hpd;
+        var note = String($("calcNote").value || "").trim();
+
+        $("calcTag").textContent = "OK";
+        $("calcVal").textContent = wd + " giorni lavorativi";
+        $("calcSub").textContent =
+          "Ore richieste: " + round2(totalHours).toFixed(2) + " h (a " + hpd.toFixed(2) + " h/gg). " +
+          "Periodo: " + fmtDateDMYDash(a) + " → " + fmtDateDMYDash(b) + "." + (note ? (" Nota: " + note) : "");
+      }
+
+      function updateVacationPreview(){
+        var from = getDateInputDateById("vFrom");
+        var to = getDateInputDateById("vTo");
+        var hpd = Number($("vHoursPerDay").value) || 0;
+
+        if(!from || !to || hpd <= 0){
+          $("vPreview").value = "Inserisci Dal/Al e ore/gg";
+          return;
+        }
+        var wd = workingDaysBetweenInclusive(from, to);
+        var hours = wd * hpd;
+        $("vPreview").value = wd + " giorni lav. — " + round2(hours).toFixed(2) + " ore";
+      }
+
+      function renderVacations(){
+        var body = $("vacBody");
+        body.innerHTML = "";
+
+        var vac = appData.vacations.slice().sort(function(a,b){
+          return String(a.from||"").localeCompare(String(b.from||""));
+        });
+
+        if(vac.length === 0){
+          body.innerHTML = '<tr><td colspan="6" class="muted">Nessuna vacanza pianificata.</td></tr>';
+          $("holidayFootVac").innerHTML = holidayFootHTML();
+          return;
+        }
+
+        for(var i=0;i<vac.length;i++){
+          var v = vac[i];
+          var from = parseYMD(v.from);
+          var to = parseYMD(v.to);
+          var wd = (from && to) ? workingDaysBetweenInclusive(from, to) : 0;
+          var hpd = Number(v.hoursPerDay) || 0;
+          var hours = wd * hpd;
+
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td class="mono">' + escapeHtml(fmtISOToDMYDash(v.from)) + '</td>' +
+            '<td class="mono">' + escapeHtml(fmtISOToDMYDash(v.to)) + '</td>' +
+            '<td>' + wd + '</td>' +
+            '<td><b>' + fmtHours(hours) + '</b><div class="mono">' + hpd.toFixed(2) + ' h/gg</div></td>' +
+            '<td class="muted">' + escapeHtml(v.note || "") + '</td>' +
+            '<td><button type="button" class="danger small" data-del-vac="' + escapeHtml(v.id) + '">Elimina</button></td>';
+
+          body.appendChild(tr);
+        }
+
+        var delBtns = body.querySelectorAll("[data-del-vac]");
+        for(var j=0;j<delBtns.length;j++){
+          delBtns[j].addEventListener("click", function(){
+            var id = this.getAttribute("data-del-vac");
+            appData.vacations = appData.vacations.filter(function(x){ return x.id !== id; });
+            saveData();
+            renderAll();
+          });
+        }
+
+        $("holidayFootVac").innerHTML = holidayFootHTML();
+      }
+
+      /********************
+       * Big calendar (Vacanze)
+       ********************/
+      var IT_MONTHS = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+      var IT_DOW = ["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+
+      function mondayIndex(jsDay){
+        // JS 0=Dom..6=Sab => 0=Lun..6=Dom
+        return (jsDay + 6) % 7;
+      }
+
+      var calMonth = (function(){
+        var d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), 1, 12,0,0,0);
+      })();
+
+      var rangeStart = null;
+      var rangeEnd = null;
+
+      function setRangeFromCalcInputs(){
+        var a = getDateInputDateById("calcFrom");
+        var b = getDateInputDateById("calcTo");
+        if(!a || !b){ rangeStart = null; rangeEnd = null; return; }
+        var ab = clampDateOrder(a,b);
+        rangeStart = ab[0];
+        rangeEnd = ab[1];
+      }
+
+      function renderCalendar(){
+        var grid = $("calGrid");
+        grid.innerHTML = "";
+
+        $("calTitle").textContent = IT_MONTHS[calMonth.getMonth()] + " " + calMonth.getFullYear();
+
+        for(var i=0;i<IT_DOW.length;i++){
+          var head = document.createElement("div");
+          head.className = "cal-dow";
+          head.textContent = IT_DOW[i];
+          grid.appendChild(head);
+        }
+
+        var first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1, 12,0,0,0);
+        var offset = mondayIndex(first.getDay());
+        var startGrid = addDays(first, -offset);
+
+        for(var c=0;c<42;c++){
+          (function(){
+            var day = addDays(startGrid, c);
+            var inMonth = (day.getMonth() === calMonth.getMonth());
+
+            var cell = document.createElement("div");
+            cell.className = "cal-cell" + (inMonth ? "" : " outside");
+
+            var dow = day.getDay();
+            var isSat = (dow === 6);
+            var isSun = (dow === 0);
+            var isHol = isItalianHoliday(day);
+
+            if(isSat) cell.classList.add("sat");
+            if(isSun) cell.classList.add("sun");
+            if(isHol) cell.classList.add("holiday");
+
+            if(rangeStart && ymd(day) === ymd(rangeStart)) cell.classList.add("sel","sel-start");
+            if(rangeEnd && ymd(day) === ymd(rangeEnd)) cell.classList.add("sel","sel-end");
+            if(rangeStart && rangeEnd){
+              var t = day.getTime();
+              var a = rangeStart.getTime();
+              var b = rangeEnd.getTime();
+              if(t > a && t < b) cell.classList.add("in-range");
+            }
+
+            var num = document.createElement("div");
+            num.className = "cal-daynum";
+            num.textContent = String(day.getDate());
+            cell.appendChild(num);
+
+            var lab = holidayLabel(day);
+            var badge = document.createElement("div");
+            badge.className = "cal-badge";
+            badge.textContent = lab ? lab : "";
+            cell.title = lab ? (lab + " — " + fmtDateDMYDash(day)) : fmtDateDMYDash(day);
+            cell.appendChild(badge);
+
+            if(inMonth){
+              cell.addEventListener("click", function(){
+                if(!rangeStart || (rangeStart && rangeEnd)){
+                  rangeStart = day;
+                  rangeEnd = null;
+                }else{
+                  rangeEnd = day;
+                  var ab = clampDateOrder(rangeStart, rangeEnd);
+                  rangeStart = ab[0];
+                  rangeEnd = ab[1];
+                }
+
+                if(rangeStart) setDateInputISOById("calcFrom", ymd(rangeStart));
+                setDateInputISOById("calcTo", rangeEnd ? ymd(rangeEnd) : (rangeStart ? ymd(rangeStart) : getDateInputISOById("calcTo")));
+
+                doCalcVacation();
+                renderCalendar();
+              });
+            }
+
+            grid.appendChild(cell);
+          })();
+        }
+      }
+
+      /********************
+       * Offline datepicker (Lun->Dom)
+       ********************/
+      var dpBackdrop = $("dpBackdrop");
+      var dpGrid = $("dpGrid");
+      var dpTitle = $("dpTitle");
+      var dpHint = $("dpHint");
+      var dpPrev = $("dpPrev");
+      var dpNext = $("dpNext");
+      var dpToday = $("dpToday");
+      var dpClose = $("dpClose");
+
+      var dpCurrentInput = null;
+      var dpMonth = (function(){
+        var d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), 1, 12,0,0,0);
+      })();
+
+      function dpOpenForInput(inputEl){
+        dpCurrentInput = inputEl;
+
+        var iso = getDateInputISO(inputEl);
+        var current = iso ? parseYMD(iso) : null;
+        var base = current || new Date();
+
+        dpMonth = new Date(base.getFullYear(), base.getMonth(), 1, 12,0,0,0);
+
+        dpRender();
+        dpBackdrop.classList.add("show");
+        dpBackdrop.setAttribute("aria-hidden","false");
+      }
+
+      function dpCloseNow(){
+        dpBackdrop.classList.remove("show");
+        dpBackdrop.setAttribute("aria-hidden","true");
+        dpCurrentInput = null;
+      }
+
+      function dpRender(){
+        dpGrid.innerHTML = "";
+        dpTitle.textContent = IT_MONTHS[dpMonth.getMonth()] + " " + dpMonth.getFullYear();
+
+        for(var i=0;i<IT_DOW.length;i++){
+          var el = document.createElement("div");
+          el.className = "dp-dow";
+          el.textContent = IT_DOW[i];
+          dpGrid.appendChild(el);
+        }
+
+        var first = new Date(dpMonth.getFullYear(), dpMonth.getMonth(), 1, 12,0,0,0);
+        var offset = mondayIndex(first.getDay());
+        var startGrid = addDays(first, -offset);
+
+        var today = parseYMD(todayISO());
+        var selectedISO = dpCurrentInput ? getDateInputISO(dpCurrentInput) : "";
+
+        for(var c=0;c<42;c++){
+          (function(){
+            var day = addDays(startGrid, c);
+            var inMonth = (day.getMonth() === dpMonth.getMonth());
+
+            var cell = document.createElement("div");
+            cell.className = "dp-cell" + (inMonth ? "" : " outside");
+
+            var dow = day.getDay();
+            var isSat = (dow === 6);
+            var isSun = (dow === 0);
+            var isHol = isItalianHoliday(day);
+
+            if(isSat) cell.classList.add("sat");
+            if(isSun) cell.classList.add("sun");
+            if(isHol) cell.classList.add("hol");
+
+            if(today && ymd(day) === ymd(today)) cell.classList.add("today");
+            if(selectedISO && ymd(day) === selectedISO) cell.classList.add("sel");
+
+            cell.textContent = String(day.getDate());
+
+            var lab = holidayLabel(day);
+            cell.title = lab ? (lab + " — " + fmtDateDMYDash(day)) : fmtDateDMYDash(day);
+
+            if(inMonth){
+              cell.addEventListener("click", function(){
+                if(!dpCurrentInput) return;
+                var iso = ymd(day);
+                setDateInputISO(dpCurrentInput, iso);
+
+                try{
+                  dpCurrentInput.dispatchEvent(new Event("change", { bubbles:true }));
+                }catch(e){
+                  var evt = document.createEvent("Event");
+                  evt.initEvent("change", true, true);
+                  dpCurrentInput.dispatchEvent(evt);
+                }
+
+                dpCloseNow();
+              });
+            }
+
+            dpGrid.appendChild(cell);
+          })();
+        }
+
+        var curISO = dpCurrentInput ? getDateInputISO(dpCurrentInput) : "";
+        dpHint.textContent = "Selezione: " + (curISO ? fmtISOToDMYDash(curISO) : "—");
+      }
+
+      function attachDatePicker(id){
+        var el = $(id);
+        if(!el) return;
+        el.addEventListener("click", function(){ dpOpenForInput(el); });
+      }
+
+      dpBackdrop.addEventListener("click", function(ev){
+        if(ev.target === dpBackdrop) dpCloseNow();
+      });
+      dpClose.addEventListener("click", dpCloseNow);
+      dpPrev.addEventListener("click", function(){
+        dpMonth = new Date(dpMonth.getFullYear(), dpMonth.getMonth()-1, 1, 12,0,0,0);
+        dpRender();
+      });
+      dpNext.addEventListener("click", function(){
+        dpMonth = new Date(dpMonth.getFullYear(), dpMonth.getMonth()+1, 1, 12,0,0,0);
+        dpRender();
+      });
+      dpToday.addEventListener("click", function(){
+        var d = new Date();
+        dpMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12,0,0,0);
+        dpRender();
+      });
+
+      /********************
+       * Navigation
+       ********************/
+      function setActivePage(pageKey){
+        var pages = ["sit","mov","vac","set"];
+        for(var i=0;i<pages.length;i++){
+          var k = pages[i];
+          var p = $("page-" + k);
+          var t = document.querySelector('.tab[data-page="'+k+'"]');
+          var active = (k === pageKey);
+          if(p) p.classList.toggle("active", active);
+          if(t){
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+          }
+        }
+        location.hash = "#" + pageKey;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function routeFromHash(){
+        var h = (location.hash || "").replace("#","").trim();
+        if(h === "sit" || h === "mov" || h === "vac" || h === "set"){
+          setActivePage(h);
+        }
+      }
+
+      /********************
+       * Settings apply/save
+       ********************/
+      function applySettingsFromUI(saveAlso){
+        var accrualStartISO = getDateInputISOById("sAccrualStart");
+        var monthlyAccrual = Number($("sMonthly").value);
+        var hoursPerDayDefault = Number($("sHoursPerDayDefault").value);
+        var initialBalance = Number($("sInitial").value);
+
+        var patronPlace = String($("sPatronPlace").value || "").trim();
+        var patronDayMonth = String($("sPatronDM").value || "").trim();
+
+        if(!parseYMD(accrualStartISO)){ if(saveAlso) alert("Data inizio maturazione non valida."); return false; }
+        if(!(monthlyAccrual >= 0)){ if(saveAlso) alert("Le ore mensili devono essere >= 0."); return false; }
+        if(!(hoursPerDayDefault > 0)){ if(saveAlso) alert("Ore per giornata lavorativa deve essere > 0."); return false; }
+        if((patronPlace || patronDayMonth) && patronDayMonth && !parseDayMonth(patronDayMonth)){
+          if(saveAlso) alert("Data Santo Patrono non valida. Usa GG/MM, es. 29/06.");
+          return false;
+        }
+
+        appData.settings.accrualStart = accrualStartISO;
+        appData.settings.monthlyAccrual = round2(monthlyAccrual);
+        appData.settings.hoursPerDayDefault = round2(hoursPerDayDefault);
+        appData.settings.initialBalance = round2(initialBalance);
+        appData.settings.patronPlace = patronPlace;
+        appData.settings.patronDayMonth = patronDayMonth;
+
+        if(saveAlso) saveData();
+        return true;
+      }
+
+      /********************
+       * Ponti (AUTO + MANUALE)
+       ********************/
+      function enumerateDatesInclusive(a, b){
+        var out = [];
+        for(var d = new Date(a.getTime()); d.getTime() <= b.getTime(); d = addDays(d, 1)){
+          out.push(new Date(d.getTime()));
+        }
+        return out;
+      }
+
+      function isNonWorkingDay(date){
+        return isWeekend(date) || isItalianHoliday(date);
+      }
+
+      function getHolidayDatesForYear(year){
+        var map = italianHolidayMap(year);
+        var arr = [];
+        map.forEach(function(label, iso){
+          var d = parseYMD(iso);
+          if(d) arr.push(d);
+        });
+        arr.sort(function(a,b){ return a.getTime() - b.getTime(); });
+        return arr;
+      }
+
+      function bridgeSuggestions(params){
+        // params: { year, maxVacDays, minSpanDays, maxSpanDays, maxResults, onlyFutureFromDate }
+        var year = Number(params.year);
+        var maxVacDays = Number(params.maxVacDays);
+        var minSpanDays = Number(params.minSpanDays);
+        var maxSpanDays = Number(params.maxSpanDays);
+        var maxResults = Number(params.maxResults);
+        var onlyFutureFromDate = params.onlyFutureFromDate || null;
+
+        if(!isFinite(year) || year < 1970) year = new Date().getFullYear();
+        if(!isFinite(maxVacDays) || maxVacDays < 0) maxVacDays = 3;
+        if(!isFinite(minSpanDays) || minSpanDays < 3) minSpanDays = 3;
+        if(!isFinite(maxSpanDays) || maxSpanDays < minSpanDays) maxSpanDays = Math.max(minSpanDays, 10);
+        if(!isFinite(maxResults) || maxResults < 5) maxResults = 20;
+
+        var holidays = getHolidayDatesForYear(year);
+
+        // ancore: festività (basta)
+        var anchors = holidays.slice();
+
+        var bestByKey = new Map();
+
+        for(var a=0; a<anchors.length; a++){
+          var A = anchors[a];
+
+          for(var span=minSpanDays; span<=maxSpanDays; span++){
+            // start scorre in modo che A cada nella finestra
+            for(var back=0; back<span; back++){
+              var start = addDays(A, -back);
+              var end = addDays(start, span-1);
+
+              // filtro “solo futuro”
+              if(onlyFutureFromDate){
+                // se la finestra finisce prima della data limite, scarta
+                if(end.getTime() < onlyFutureFromDate.getTime()) continue;
+              }
+
+              var dates = enumerateDatesInclusive(start, end);
+
+              var needed = 0;
+              var offDays = 0;
+              var holidayHits = [];
+              var vacDaysISO = [];
+
+              var hasHoliday = false;
+
+              for(var i=0;i<dates.length;i++){
+                var d = dates[i];
+                var iso = ymd(d);
+
+                var hol = isItalianHoliday(d);
+                if(hol){
+                  hasHoliday = true;
+                  var lab = holidayLabel(d);
+                  if(lab) holidayHits.push(lab + " (" + fmtISOToDMYDash(iso) + ")");
+                }
+
+                if(isNonWorkingDay(d)){
+                  offDays++;
+                }else{
+                  needed++;
+                  vacDaysISO.push(iso);
+                }
+              }
+
+              // per evitare suggerimenti "solo weekend" poco utili:
+              // richiediamo che ci sia almeno 1 festività dentro la finestra
+              if(!hasHoliday) continue;
+
+              if(needed <= 0) continue;
+              if(needed > maxVacDays) continue;
+
+              // resa: giorni consecutivi - giorni ferie
+              var total = span;
+              var gained = total - needed; // quanti giorni ottieni “gratis” dentro il periodo
+              if(gained < 2) continue; // evita ponti con resa bassa
+
+              var key = ymd(start) + "_" + ymd(end);
+
+              // score: privilegia alto rapporto e più giorni totali, poi meno ferie
+              var ratio = total / needed;
+              var score = ratio * 1000 + gained * 50 + total * 5 - needed;
+
+              var cand = {
+                startISO: ymd(start),
+                endISO: ymd(end),
+                totalDays: total,
+                neededVacDays: needed,
+                gainedDays: gained,
+                ratio: ratio,
+                holidays: holidayHits,
+                vacationDaysISO: vacDaysISO,
+                score: score
+              };
+
+              var prev = bestByKey.get(key);
+              if(!prev || cand.score > prev.score){
+                bestByKey.set(key, cand);
+              }
+            }
+          }
+        }
+
+        var all = Array.from(bestByKey.values());
+        all.sort(function(x,y){
+          // 1) ratio desc
+          if(y.ratio !== x.ratio) return y.ratio - x.ratio;
+          // 2) gained desc
+          if(y.gainedDays !== x.gainedDays) return y.gainedDays - x.gainedDays;
+          // 3) total desc
+          if(y.totalDays !== x.totalDays) return y.totalDays - x.totalDays;
+          // 4) needed asc
+          if(x.neededVacDays !== y.neededVacDays) return x.neededVacDays - y.neededVacDays;
+          // 5) start asc
+          return String(x.startISO).localeCompare(String(y.startISO));
+        });
+
+        // Dedup “quasi duplicati” (molto sovrapposti) in modo semplice:
+        // prendiamo i migliori evitando periodi che iniziano entro 2 giorni da un già scelto con stessa neededVacDays.
+        var picked = [];
+        for(var k=0;k<all.length && picked.length<maxResults;k++){
+          var cur = all[k];
+          var curStart = parseYMD(cur.startISO);
+          var ok = true;
+          for(var p=0;p<picked.length;p++){
+            var ps = parseYMD(picked[p].startISO);
+            if(!ps) continue;
+            var diff = Math.abs(curStart.getTime() - ps.getTime()) / (24*3600*1000);
+            if(diff <= 2 && cur.neededVacDays === picked[p].neededVacDays){
+              ok = false; break;
+            }
+          }
+          if(ok) picked.push(cur);
+        }
+
+        return picked;
+      }
+
+      function setBridgesDefaults(){
+        var now = new Date();
+        $("bYear").value = now.getFullYear();
+        $("bMaxVacDays").value = 3;
+        $("bMinSpan").value = 5;
+        $("bMaxSpan").value = 12;
+        $("bMaxResults").value = 15;
+        $("bOnlyFuture").value = "Sì";
+        $("bMode").value = "Automatica";
+      }
+
+      function updateBridgesAutoInfo(){
+        var qd = getDateInputDateById("qDate") || new Date();
+        var hoursPerDay = Number($("qHoursPerDay").value) || Number(appData.settings.hoursPerDayDefault) || 8;
+
+        var b = balanceAt(qd);
+        var resH = b.balance;
+        var resD = (hoursPerDay > 0) ? Math.floor(Math.max(0, resH) / hoursPerDay) : 0;
+
+        var year = qd.getFullYear();
+        var msg = "Data: " + fmtDateDMYDash(qd) + " · Residuo: " + fmtHours(resH) + " (~" + resD + " gg) · Anno: " + year;
+        var el = $("bAutoInfo");
+        if(el) el.value = msg;
+      }
+
+      function renderBridgesTable(list){
+        var body = $("bridgesBody");
+        if(!body) return;
+        body.innerHTML = "";
+
+        if(!list || list.length === 0){
+          body.innerHTML = '<tr><td colspan="5" class="muted">Nessun ponte trovato con questi limiti. Prova ad aumentare “Max giorni ferie” o “Max durata”.</td></tr>';
+          return;
+        }
+
+        for(var i=0;i<list.length;i++){
+          var r = list[i];
+          var period = fmtISOToDMYDash(r.startISO) + " → " + fmtISOToDMYDash(r.endISO);
+          var ferie = r.neededVacDays + " gg";
+          var durata = r.totalDays + " gg";
+
+          var det = "";
+          det += '<div class="muted"><b>Resa:</b> ' + (r.totalDays) + ' giorni consecutivi con ' + r.neededVacDays + ' giorni ferie (rapporto ' + r.ratio.toFixed(2) + ')</div>';
+          det += '<div class="muted"><b>Festivi nel periodo:</b> ' + (r.holidays.length ? escapeHtml(r.holidays.join(", ")) : "—") + '</div>';
+          det += '<div class="muted"><b>Giorni ferie (lavorativi):</b> ' + (r.vacationDaysISO.length ? escapeHtml(r.vacationDaysISO.map(fmtISOToDMYDash).join(", ")) : "—") + '</div>';
+
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td class="mono"><b>' + escapeHtml(period) + '</b></td>' +
+            '<td>' + escapeHtml(durata) + '</td>' +
+            '<td><b>' + escapeHtml(ferie) + '</b></td>' +
+            '<td>' + det + '</td>' +
+            '<td><button type="button" class="secondary small" data-bridge-use="' + escapeHtml(r.startISO + "|" + r.endISO) + '">Usa</button></td>';
+
+          body.appendChild(tr);
+        }
+
+        var btns = body.querySelectorAll("[data-bridge-use]");
+        for(var j=0;j<btns.length;j++){
+          btns[j].addEventListener("click", function(){
+            var v = this.getAttribute("data-bridge-use") || "";
+            var parts = v.split("|");
+            if(parts.length !== 2) return;
+            var sISO = parts[0], eISO = parts[1];
+
+            setDateInputISOById("calcFrom", sISO);
+            setDateInputISOById("calcTo", eISO);
+
+            setRangeFromCalcInputs();
+            doCalcVacation();
+            renderCalendar();
+
+            // scrolla al calcolatore (comodo)
+            try{
+              $("calcFrom").scrollIntoView({ behavior:"smooth", block:"center" });
+            }catch(_){}
+          });
+        }
+      }
+
+      function computeBridgesAuto(){
+        $("bMode").value = "Automatica";
+
+        var qd = getDateInputDateById("qDate") || new Date();
+        var hoursPerDay = Number($("qHoursPerDay").value) || Number(appData.settings.hoursPerDayDefault) || 8;
+
+        var b = balanceAt(qd);
+        var resH = b.balance;
+        var maxVacDays = (hoursPerDay > 0) ? Math.floor(Math.max(0, resH) / hoursPerDay) : 0;
+
+        // limiti “ragionevoli” (evita liste troppo “pazze” se hai residui enormi)
+        if(maxVacDays > 20) maxVacDays = 20;
+
+        var year = qd.getFullYear();
+
+        // usa anche i campi manuali come “preferenze” di span/risultati
+        var minSpan = Number($("bMinSpan").value) || 5;
+        var maxSpan = Number($("bMaxSpan").value) || 12;
+        var maxRes = Number($("bMaxResults").value) || 15;
+
+        // aggiorna campi manuali per chiarezza
+        $("bYear").value = year;
+        $("bMaxVacDays").value = maxVacDays;
+        $("bOnlyFuture").value = "Sì";
+
+        var list = bridgeSuggestions({
+          year: year,
+          maxVacDays: maxVacDays,
+          minSpanDays: minSpan,
+          maxSpanDays: maxSpan,
+          maxResults: maxRes,
+          onlyFutureFromDate: new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 12,0,0,0)
+        });
+
+        renderBridgesTable(list);
+      }
+
+      function computeBridgesManual(){
+        $("bMode").value = "Manuale";
+
+        var year = Number($("bYear").value);
+        var maxVac = Number($("bMaxVacDays").value);
+        var minSpan = Number($("bMinSpan").value);
+        var maxSpan = Number($("bMaxSpan").value);
+        var maxRes = Number($("bMaxResults").value);
+
+        // “Solo futuro” nel manuale: se vuoi, lascialo “Sì” (default) o metti “No” editando il campo.
+        // Per non complicare l’UI (toggle), interpretiamo: Sì/No.
+        var onlyFuture = String($("bOnlyFuture").value || "").trim().toLowerCase();
+        var onlyFutureFrom = null;
+        if(onlyFuture === "sì" || onlyFuture === "si" || onlyFuture === "yes" || onlyFuture === "y"){
+          onlyFutureFrom = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 12,0,0,0);
+        }
+
+        var list = bridgeSuggestions({
+          year: year,
+          maxVacDays: maxVac,
+          minSpanDays: minSpan,
+          maxSpanDays: maxSpan,
+          maxResults: maxRes,
+          onlyFutureFromDate: onlyFutureFrom
+        });
+
+        renderBridgesTable(list);
+      }
+
+      function clearBridges(){
+        var body = $("bridgesBody");
+        if(body) body.innerHTML = '<tr><td colspan="5" class="muted">—</td></tr>';
+      }
+
+      /********************
+       * Render all
+       ********************/
+      function renderAll(){
+        fillDefaultDates();
+        setRangeFromCalcInputs();
+
+        renderSituation();
+        renderMoves();
+
+        doCalcVacation();
+        updateVacationPreview();
+        renderVacations();
+
+        renderCalendar();
+      }
+
+      /********************
+       * Events
+       ********************/
+      // Tabs
+      var tabs = document.querySelectorAll(".tab");
+      for(var i=0;i<tabs.length;i++){
+        tabs[i].addEventListener("click", function(){
+          setActivePage(this.getAttribute("data-page"));
+        });
+      }
+      window.addEventListener("hashchange", routeFromHash);
+
+      // Situazione
+      $("btnToday").addEventListener("click", function(){
+        setDateInputISOById("qDate", todayISO());
+        renderSituation();
+      });
+      $("btnRecalc").addEventListener("click", renderAll);
+      $("qDate").addEventListener("change", renderSituation);
+      $("qHoursPerDay").addEventListener("input", function(){
+        renderSituation();
+        updateBridgesAutoInfo();
+      });
+
+      // Movimenti
+      $("btnAddMove").addEventListener("click", function(){
+        var dateISO = getDateInputISOById("mDate");
+        var hours = Number($("mHours").value);
+        var note = $("mNote").value || "";
+
+        if(!parseYMD(dateISO)){ alert("Data movimento non valida."); return; }
+        if(!isFinite(hours) || hours === 0){ alert("Inserisci ore valide (diverse da 0)."); return; }
+
+        appData.moves.push({ id: uid(), date: dateISO, hours: round2(hours), note: note });
+        saveData();
+        $("mHours").value = "";
+        $("mNote").value = "";
+        renderAll();
+      });
+
+      // Vacanze calcolatore
+      $("btnCalc").addEventListener("click", doCalcVacation);
+
+      $("calcFrom").addEventListener("change", function(){
+        setRangeFromCalcInputs();
+        doCalcVacation();
+        renderCalendar();
+      });
+      $("calcTo").addEventListener("change", function(){
+        setRangeFromCalcInputs();
+        doCalcVacation();
+        renderCalendar();
+      });
+      $("calcHoursPerDay").addEventListener("input", doCalcVacation);
+      $("calcNote").addEventListener("input", doCalcVacation);
+
+      $("btnClearSelection").addEventListener("click", function(){
+        rangeStart = null; rangeEnd = null;
+        renderCalendar();
+      });
+
+      $("btnUseForPlan").addEventListener("click", function(){
+        var fromISO = getDateInputISOById("calcFrom");
+        var toISO = getDateInputISOById("calcTo");
+        if(fromISO) setDateInputISOById("vFrom", fromISO);
+        if(toISO) setDateInputISOById("vTo", toISO);
+        updateVacationPreview();
+        alert("Periodo copiato nella pianificazione vacanza.");
+      });
+
+      // Vacanze pianificate
+      $("btnAddVacation").addEventListener("click", function(){
+        var fromISO = getDateInputISOById("vFrom");
+        var toISO = getDateInputISOById("vTo");
+        var hpd = Number($("vHoursPerDay").value);
+        var note = $("vNote").value || "";
+
+        var from = parseYMD(fromISO);
+        var to = parseYMD(toISO);
+
+        if(!from || !to){ alert("Inserisci date Dal/Al valide."); return; }
+        if(!(hpd > 0)){ alert("Ore per giorno non valide."); return; }
+
+        var ab = clampDateOrder(from,to);
+        appData.vacations.push({
+          id: uid(),
+          from: ymd(ab[0]),
+          to: ymd(ab[1]),
+          hoursPerDay: round2(hpd),
+          note: note
+        });
+
+        saveData();
+        renderAll();
+      });
+
+      $("btnRecalcPreview").addEventListener("click", updateVacationPreview);
+      $("vFrom").addEventListener("change", updateVacationPreview);
+      $("vTo").addEventListener("change", updateVacationPreview);
+      $("vHoursPerDay").addEventListener("input", updateVacationPreview);
+
+      // Calendar nav
+      $("btnPrevMonth").addEventListener("click", function(){
+        calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()-1, 1, 12,0,0,0);
+        renderCalendar();
+      });
+      $("btnNextMonth").addEventListener("click", function(){
+        calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1, 12,0,0,0);
+        renderCalendar();
+      });
+      $("btnTodayMonth").addEventListener("click", function(){
+        var d = new Date();
+        calMonth = new Date(d.getFullYear(), d.getMonth(), 1, 12,0,0,0);
+        renderCalendar();
+      });
+
+      // Ponti
+      $("btnBridgesAuto").addEventListener("click", computeBridgesAuto);
+      $("btnBridgesManual").addEventListener("click", computeBridgesManual);
+      $("btnBridgesClear").addEventListener("click", clearBridges);
+
+      // Settings
+      $("btnSaveSettings").addEventListener("click", function(){
+        var ok = applySettingsFromUI(true);
+        if(ok){
+          $("qHoursPerDay").value = Number(appData.settings.hoursPerDayDefault) || $("qHoursPerDay").value;
+          $("vHoursPerDay").value = Number(appData.settings.hoursPerDayDefault) || $("vHoursPerDay").value;
+          $("calcHoursPerDay").value = Number(appData.settings.hoursPerDayDefault) || $("calcHoursPerDay").value;
+
+          renderAll();
+          alert("Impostazioni salvate.");
+        }
+      });
+
+      $("btnResetAll").addEventListener("click", function(){
+        var ok = confirm("Reset totale: cancello impostazioni, movimenti e vacanze. Sei sicuro?");
+        if(!ok) return;
+        appData = defaultData();
+        saveData();
+        location.reload();
+      });
+
+      // Export/Import
+      $("btnExport").addEventListener("click", function(){
+        $("ioText").value = JSON.stringify(appData, null, 2);
+        $("ioStatus").textContent = "Export pronto.";
+        $("ioAcc").open = true;
+      });
+
+      $("btnCopy").addEventListener("click", async function(){
+        try{
+          await navigator.clipboard.writeText($("ioText").value || "");
+          $("ioStatus").textContent = "Copiato negli appunti.";
+        }catch(e){
+          $("ioStatus").textContent = "Copia non riuscita: copia manualmente.";
+        }
+      });
+
+      $("btnImport").addEventListener("click", function(){
+        var raw = $("ioText").value || "";
+        var ok = confirm("Import: sovrascrivo tutti i dati attuali. Vuoi continuare?");
+        if(!ok) return;
+
+        try{
+          var parsed = JSON.parse(raw);
+          if(!parsed || typeof parsed !== "object") throw new Error("JSON non valido");
+          appData = normalizeLoadedData(parsed);
+          appData.meta = Object.assign({}, (appData.meta || {}), { importedAt: new Date().toISOString(), version: 10 });
+          saveData();
+
+          fillSettingsUI();
+          fillDefaultDates();
+          renderAll();
+          $("ioStatus").textContent = "Import completato.";
+        }catch(e){
+          $("ioStatus").textContent = "Errore import: " + (e && e.message ? e.message : String(e));
+        }
+      });
+
+      /********************
+       * Attach datepicker to all date fields
+       ********************/
+      attachDatePicker("qDate");
+      attachDatePicker("mDate");
+      attachDatePicker("sAccrualStart");
+      attachDatePicker("calcFrom");
+      attachDatePicker("calcTo");
+      attachDatePicker("vFrom");
+      attachDatePicker("vTo");
+
+      /********************
+       * Start
+       ********************/
+      fillSettingsUI();
+      fillDefaultDates();
+      setBridgesDefaults();
+      clearBridges();
+
+      $("holidayFootVac").innerHTML = holidayFootHTML();
+      $("holidayFootSit").innerHTML = holidayFootHTML();
+
+      renderAll();
+      routeFromHash();
+
+    })();
+  </script>
+</body>
+</html>
